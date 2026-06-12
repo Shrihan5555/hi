@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IICA Portal - Cloud Sync Pro Edition</title>
+    <style>
+        /* CSS ARCHITECTURE: Royal Blue Theme & Enterprise Dashboard Interface */
+        :root {
+            --primary: #1e3a8a; /* Deep Royal Blue */
+            --primary-light: #3b82f6; /* Accent Blue */
+            --primary-dark: #172554; /* Dark Navy Blue */
+            --secondary: #475569;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --background: #eff6ff; 
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #bfdbfe; 
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--background); color: var(--text-main); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        .institute-banner {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white; padding: 25px; border-radius: 12px; text-align: center; margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(30, 58, 138, 0.15);
+        }
+
+        .auth-card {
+            background: var(--surface); max-width: 500px; margin: 40px auto; padding: 35px;
+            border-radius: 12px; box-shadow: 0 10px 25px rgba(30, 58, 138, 0.1); border: 2px solid var(--border);
+        }
+
+        h2 { margin-bottom: 20px; color: var(--primary); font-size: 24px; text-align: center; }
+        h3 { margin-bottom: 15px; color: var(--primary); font-size: 18px; border-bottom: 2px solid var(--border); padding-bottom: 5px; }
+        h4 { color: var(--primary); margin-bottom: 10px; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .form-group { margin-bottom: 15px; }
+        .full-width { grid-column: span 2; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; color: var(--primary); }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; outline: none; background-color: #f8fafc; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); background-color: #fff; }
+
+        button { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        button:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        .btn-secondary { background: var(--secondary); margin-top: 10px; }
+        .btn-secondary:hover { background: #334155; }
+        .btn-success { background: var(--success); }
+        .btn-success:hover { background: #15803d; }
+        .btn-danger { background: var(--danger); }
+
+        .portal-selector { display: flex; gap: 15px; margin-top: 20px; }
+
+        .dashboard { display: none; background: var(--surface); border-radius: 12px; padding: 25px; box-shadow: 0 4px 20px rgba(30, 58, 138, 0.08); border: 1px solid var(--border); }
+        .dash-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--background); padding-bottom: 15px; margin-bottom: 20px; }
+        
+        .nav-tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid var(--border); padding-bottom: 10px; overflow-x: auto; }
+        .tab-btn { width: auto; padding: 10px 20px; background: transparent; color: var(--primary); border: 1px solid transparent; font-weight: 600; white-space: nowrap; }
+        .tab-btn:hover { background: var(--background); }
+        .tab-btn.active { background: var(--primary); color: white; border-radius: 6px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .table-responsive { overflow-x: auto; margin-top: 15px; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 15px; }
+        .data-table th, .data-table td { border: 1px solid var(--border); padding: 12px; text-align: left; }
+        .data-table th { background-color: #dbeafe; color: var(--primary); font-weight: 700; }
+        .data-table tr:nth-child(even) { background-color: #f8fafc; }
+
+        .id-card-wrapper { display: flex; justify-content: center; padding: 20px 0; }
+        .id-card { width: 420px; height: 250px; background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%); color: white; border-radius: 14px; padding: 20px; position: relative; box-shadow: 0 10px 25px rgba(30, 58, 138, 0.3); border: 2px solid #93c5fd; }
+        .id-card .institute-name { font-size: 18px; font-weight: bold; text-transform: uppercase; border-bottom: 2px solid rgba(255,255,255,0.3); padding-bottom: 5px; margin-bottom: 12px; letter-spacing: 1px; }
+        .id-card .card-body { display: flex; flex-direction: column; gap: 5px; font-size: 13px; max-width: 260px; }
+        .id-card .card-photo-placeholder { position: absolute; right: 20px; top: 60px; width: 95px; height: 115px; border: 3px solid white; border-radius: 6px; background: #f1f5f9; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .id-card .card-photo-placeholder img { width: 100%; height: 100%; object-fit: cover; }
+        .id-card .footer-tag { position: absolute; bottom: 12px; left: 20px; font-size: 11px; color: #bfdbfe; }
+
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; display: inline-block; }
+        .badge-success { background: #dcfce7; color: #16a34a; }
+        .badge-danger { background: #fee2e2; color: #dc2626; }
+        .badge-info { background: #e0f2fe; color: #0369a1; }
+        
+        .alert-info { background: #eff6ff; border: 2px solid var(--border); color: var(--primary); padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+        .config-box { background: #f8fafc; border: 1px solid var(--border); padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .sync-status { font-size: 14px; font-weight: bold; color: #1e3a8a; background: #e0f2fe; padding: 10px; border-radius: 8px; text-align: center; margin-bottom: 20px; border: 1px solid var(--border); }
+
+        /* Print Media CSS Overrides */
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea { position: absolute; left: 0; top: 0; width: 100%; border: none; padding: 30px; }
+            .no-print { display: none !important; }
+        }
+
+        .receipt-container {
+            border: 2px dashed var(--primary);
+            padding: 25px;
+            background: #fff;
+            border-radius: 8px;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="institute-banner no-print">
+        <h1>IICA COMPUTER INSTITUTE</h1>
+        <p>KALAIN J.B ROAD, CACHAR, ASSAM </p>
+    </div>
+
+    <div id="homeSyncStatus" class="sync-status no-print">Initializing server infrastructure...</div>
+
+    <div id="portalHome" class="auth-card no-print">
+        <h2>System Gateway Access</h2>
+        <div class="portal-selector">
+            <button onclick="switchScreen('teacherLoginScreen')">Faculty Panel</button>
+            <button onclick="switchScreen('studentLoginScreen')" class="btn-secondary">Student Panel</button>
+        </div>
+    </div>
+
+    <div id="teacherLoginScreen" class="auth-card no-print" style="display:none;">
+        <h2>Faculty Authentication</h2>
+        <div class="form-group">
+            <label>Master Administration Password</label>
+            <input type="password" id="teacherPwdInput">
+        </div>
+        <button onclick="verifyTeacherLogin()">Login as Teacher</button>
+        <button onclick="switchScreen('portalHome')" class="btn-secondary">Cancel</button>
+    </div>
+
+    <div id="studentLoginScreen" class="auth-card no-print" style="display:none;">
+        <h2>Student Terminal Access</h2>
+        <div class="form-group">
+            <label>Registration ID</label>
+            <input type="text" id="studentIdInput" placeholder="e.g., STU-1001">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="studentPwdInput">
+        </div>
+        <button onclick="verifyStudentLogin()">Log In</button>
+        <button onclick="switchScreen('portalHome')" class="btn-secondary">Cancel</button>
+    </div>
+
+    <div id="teacherDashboard" class="dashboard no-print">
+        <div class="dash-header">
+            <div>
+                <h2>Admin Control Center</h2>
+                <p style="color: var(--text-muted);">Monitor fee collection statements, manage registrations, and update parameters.</p>
+            </div>
+            <button onclick="logout()" style="width: auto; padding: 8px 15px; background: var(--danger);">Secure Logout</button>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('t-tab', 'admissionTab', this); populateDropdowns();">New Admission</button>
+            <button class="tab-btn" onclick="switchTab('t-tab', 'courseConfigTab', this)">System Settings</button>
+            <button class="tab-btn" onclick="switchTab('t-tab', 'editStudentsTab', this); populateEditTable();">Modify Profiles</button>
+            <button class="tab-btn" onclick="switchTab('t-tab', 'feeManagementTab', this); populateFeeTable();">Collect Monthly Fees</button>
+            <button class="tab-btn" onclick="switchTab('t-tab', 'feeCollectionReportTab', this); renderGlobalCollectionReport();">Collection Report</button>
+        </div>
+
+        <div id="admissionTab" class="tab-content active">
+            <h3>Register New Student Admission</h3>
+            <form id="admissionForm" onsubmit="handleAdmission(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Admission Date</label>
+                        <input type="date" id="admDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Student Full Name</label>
+                        <input type="text" id="admName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Father's Name</label>
+                        <input type="text" id="admFather" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Course Track</label>
+                        <select id="admCourse" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Course Duration (Months)</label>
+                        <select id="admDuration" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Admission Registration Fee ($)</label>
+                        <input type="number" id="admRegFee" value="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Standard Monthly Fee ($)</label>
+                        <input type="number" id="admMonthlyFee" value="50" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Account Login Password</label>
+                        <input type="text" id="admPassword" value="student123" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Student Profile Image</label>
+                        <input type="file" id="admPhoto" accept="image/*">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Permanent Residential Address</label>
+                        <textarea id="admAddress" rows="2" required></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn-success">Generate Registration Profile</button>
+            </form>
+            <div id="admissionSuccessMsg" style="margin-top: 15px;"></div>
+        </div>
+
+        <div id="courseConfigTab" class="tab-content">
+            <h3>Dynamic Settings & Security Console</h3>
+            
+            <div class="config-box" style="border-color: var(--danger);">
+                <h4 style="color: var(--danger);">Security Access Control: Change Admin Password</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap:15px; margin-bottom:10px;">
+                    <div>
+                        <label>New Admin Password</label>
+                        <input type="password" id="newAdminPasswordInput" placeholder="Enter new secret key">
+                    </div>
+                    <div>
+                        <label>Confirm Admin Password</label>
+                        <input type="password" id="confirmAdminPasswordInput" placeholder="Repeat new secret key">
+                    </div>
+                </div>
+                <button onclick="changeAdminSystemPassword()" class="btn-danger" style="width:auto; padding: 10px 20px;">Commit Security Key Update</button>
+            </div>
+
+            <div class="form-grid">
+                <div class="config-box">
+                    <h4>Add New Course Track</h4>
+                    <div class="form-group">
+                        <label>Course Title</label>
+                        <input type="text" id="newCourseInput" placeholder="e.g., ADCA, Python Core">
+                    </div>
+                    <button onclick="addNewCourse()" class="btn-success">Inject Course</button>
+                    <ul id="configCourseList" style="margin-top:15px; padding-left:15px; font-size:13px;"></ul>
+                </div>
+
+                <div class="config-box">
+                    <h4>Add New Duration Metric</h4>
+                    <div class="form-group">
+                        <label>Duration Length (Months)</label>
+                        <input type="number" id="newDurationInput" placeholder="e.g., 3, 6, 12">
+                    </div>
+                    <button onclick="addNewDuration()" class="btn-success">Inject Duration</button>
+                    <ul id="configDurationList" style="margin-top:15px; padding-left:15px; font-size:13px;"></ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="editStudentsTab" class="tab-content">
+            <h3>Modify Existing Student Profiles</h3>
+            <div id="editFormContainer" style="display:none; background: #eff6ff; border: 2px solid var(--primary-light); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <h4 id="editingStudentId">Update Profile</h4>
+                <div class="form-grid">
+                    <input type="hidden" id="editIndex">
+                    <div><label>Name</label><input type="text" id="editName"></div>
+                    <div><label>Father's Name</label><input type="text" id="editFather"></div>
+                    <div><label>Address</label><input type="text" id="editAddress"></div>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button onclick="saveStudentEdits()" class="btn-success" style="width:auto;">Save Updates</button>
+                    <button onclick="document.getElementById('editFormContainer').style.display='none'" class="btn-secondary" style="margin:0; width:auto;">Cancel</button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>ID</th><th>Name</th><th>Father's Name</th><th>Course</th><th>Duration</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="editTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="feeManagementTab" class="tab-content">
+            <h3>Fee Installment Matrix & Collection Terminal</h3>
+            <div id="feeCollectorBox" style="background: #f0fdf4; border: 2px solid var(--success); padding: 20px; border-radius: 8px; margin-bottom: 20px; display: none;">
+                <h4 style="color:var(--success)">Payment Schedule Ledger: <span id="feeCollectorStudentInfo"></span></h4>
+                <div class="table-responsive">
+                    <table class="data-table" style="background:#fff;">
+                        <thead>
+                            <tr><th>Sl No.</th><th>Installment Month</th><th>Amount</th><th>Status</th><th>Payment Date</th><th>Action Trigger</th></tr>
+                        </thead>
+                        <tbody id="collectorTableBody"></tbody>
+                    </table>
+                </div>
+                <button onclick="document.getElementById('feeCollectorBox').style.display='none'" class="btn-secondary" style="width:auto; margin-top:15px;">Close Ledger</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>ID</th><th>Student Name</th><th>Total Months</th><th>Paid Months</th><th>Pending Months</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="feeMainTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="feeCollectionReportTab" class="tab-content">
+            <h3>Monthly Realized Revenue & Collection Report</h3>
+            <p style="color: var(--text-muted); margin-bottom: 15px;">Review chronological list logs of realized fee collections across your institution:</p>
+            
+            <div style="background: var(--background); padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 18px; font-weight: bold; color: var(--primary);">
+                Total System Dynamic Collected Revenue Pool: $<span id="lblTotalCollectedGross">0</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Sl No.</th><th>Student ID</th><th>Student Name</th><th>Course</th><th>Installment Milestone</th><th>Amount Collected</th><th>Payment Date Verified</th></tr>
+                    </thead>
+                    <tbody id="reportCollectionTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="studentDashboard" class="dashboard no-print">
+        <div class="dash-header">
+            <div>
+                <h2>Student Portal Terminal</h2>
+                <p>Welcome back, <span id="spanStudentName" style="color:var(--primary-light); font-weight:bold;">Student</span></p>
+            </div>
+            <button onclick="logout()" style="width: auto; padding: 8px 15px; background: var(--danger);">Sign Out</button>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('s-tab', 'sCardTab', this)">My Digital ID Document</button>
+            <button class="tab-btn" onclick="switchTab('s-tab', 'sAccountTab', this)">My Monthly Fees Statement</button>
+        </div>
+
+        <div id="sCardTab" class="tab-content active">
+            <h3>Official Identity Document</h3>
+            <div class="id-card-wrapper">
+                <div class="id-card">
+                    <div class="institute-name">Vertex Computer Institute</div>
+                    <div class="card-photo-placeholder" id="idCardPhoto"></div>
+                    <div class="card-body">
+                        <div><strong>ID:</strong> <span id="cardId"></span></div>
+                        <div><strong>STUDENT:</strong> <span id="cardName"></span></div>
+                        <div><strong>FATHER:</strong> <span id="cardFather"></span></div>
+                        <div><strong>COURSE:</strong> <span id="cardCourse"></span></div>
+                        <div><strong>DURATION:</strong> <span id="cardDuration"></span> Months</div>
+                    </div>
+                    <div class="footer-tag">Valid Institutional Verification Document</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="sAccountTab" class="tab-content">
+            <h3>Your Personal Fee Installment Ledger</h3>
+            <div style="background: #eff6ff; padding: 15px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>Admission Registration Fee Paid: <strong>$<span id="lblStudRegFee"></span></strong></div>
+                <div style="color: var(--danger); font-weight: bold;">Total Outstanding Unpaid Months: <span id="lblStudPendingMonths"></span> Month(s)</div>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Sl No.</th><th>Installment Month</th><th>Amount</th><th>Status</th><th>Paid Date Code</th><th>Receipt Action</th></tr>
+                    </thead>
+                    <tbody id="studentFeeTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="printArea"></div>
+
+</div>
+<script>
+    // =========================================================================
+    // ⚠️ PASTE YOUR GOOGLE SHEET WEB APP URL LINK HERE:
+    // =========================================================================
+    const CLOUD_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzYpq3RTKSKDRNr1QjaQ35hGE2Ij8WroDNO6fZXXs-f95nTHiB0XUA32OYfpdA_M5op/exec"; 
+    // =========================================================================
+
+    // Global Core Cloud Database Structure
+    let db = {
+        students: [],
+        courses: ["DCA (Diploma)", "ADCA (Advanced Diploma)", "Full-Stack Web Engineering", "Python & AI Data Science"],
+        durations: [3, 6, 12],
+        adminPassword: "admin" // Default password
+    };
+
+    let activeSelectedStudentIdForFees = null;
+    let loggedInStudentObject = null;
+
+    window.onload = function() {
+        pullFromCloudDatabase();
+    };
+
+    // PULLS THE ENTIRE DATABASE STRUCTURE (PASSWORDS, COURSES & STUDENTS)
+    function pullFromCloudDatabase(callback = null) {
+        if(CLOUD_SCRIPT_URL === "PASTE_YOUR_GOOGLE_WEB_APP_URL_HERE" || CLOUD_SCRIPT_URL === "") {
+            document.getElementById('homeSyncStatus').textContent = "⚠️ Working Locally Only. Paste Google Sheet Web App URL inside Code to Sync Devices!";
+            let localBackup = localStorage.getItem('vtx_cloud_db');
+            if(localBackup) db = JSON.parse(localBackup);
+            if(callback) callback();
+            return;
+        }
+        document.getElementById('homeSyncStatus').textContent = "🔄 Syncing system database parameters from server... Please wait.";
+        
+        fetch(CLOUD_SCRIPT_URL + "?action=load")
+        .then(response => response.json())
+        .then(res => {
+            if (res.data) {
+                let parsed = JSON.parse(res.data);
+                // Ensure data structural integrity
+                db.students = parsed.students || [];
+                db.courses = parsed.courses || ["DCA (Diploma)", "ADCA (Advanced Diploma)", "Full-Stack Web Engineering", "Python & AI Data Science"];
+                db.durations = parsed.durations || [3, 6, 12];
+                db.adminPassword = parsed.adminPassword || "admin";
+            }
+            document.getElementById('homeSyncStatus').textContent = "✅ Database Synced. Multi-device tracking is active.";
+            if (document.getElementById('teacherDashboard').style.display === 'block') {
+                populateEditTable();
+                populateFeeTable();
+            }
+            if(callback) callback();
+        })
+        .catch(err => {
+            document.getElementById('homeSyncStatus').textContent = "⚠️ Offline mode. Loading local browser backups.";
+            let localBackup = localStorage.getItem('vtx_cloud_db');
+            if(localBackup) db = JSON.parse(localBackup);
+            if(callback) callback();
+        });
+    }
+
+    // UPLOADS COMPLETE UNIFIED DATABASE GLOBALLY
+    function pushToCloudDatabase() {
+        localStorage.setItem('vtx_cloud_db', JSON.stringify(db));
+        if(CLOUD_SCRIPT_URL === "PASTE_YOUR_GOOGLE_WEB_APP_URL_HERE" || CLOUD_SCRIPT_URL === "") return;
+        
+        document.getElementById('homeSyncStatus').textContent = "🔄 Committing alterations globally to Cloud Database...";
+        
+        fetch(CLOUD_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            body: JSON.stringify({ action: "save", data: JSON.stringify(db) })
+        })
+        .then(() => {
+            document.getElementById('homeSyncStatus').textContent = "✅ Central Database Synced Successfully!";
+        })
+        .catch(err => {
+            console.error("Cloud tracking error: ", err);
+        });
+    }
+
+    // View Switching Pipeline
+    function switchScreen(screenId) {
+        const screens = ['portalHome', 'teacherLoginScreen', 'studentLoginScreen', 'teacherDashboard', 'studentDashboard'];
+        screens.forEach(s => document.getElementById(s).style.display = 'none');
+        document.getElementById(screenId).style.display = 'block';
+        if(screenId === 'portalHome' || screenId === 'teacherDashboard') pullFromCloudDatabase();
+    }
+
+    function switchTab(tabGroup, tabId, element) {
+        const container = element.parentElement;
+        container.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+
+        const contentContainer = container.parentElement;
+        contentContainer.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    function verifyTeacherLogin() {
+        // Fetch current global password from server before authenticating login
+        pullFromCloudDatabase(() => {
+            if(document.getElementById('teacherPwdInput').value === db.adminPassword) {
+                document.getElementById('teacherPwdInput').value = '';
+                populateDropdowns();
+                renderConfigLists();
+                switchScreen('teacherDashboard');
+            } else { alert("Invalid Credentials."); }
+        });
+    }
+
+    function changeAdminSystemPassword() {
+        const p1 = document.getElementById('newAdminPasswordInput').value;
+        const p2 = document.getElementById('confirmAdminPasswordInput').value;
+        if(!p1) { alert("Password field parameter cannot remain blank."); return; }
+        if(p1 === p2) {
+            db.adminPassword = p1;
+            pushToCloudDatabase(); // Pushes new password to sheet immediately
+            document.getElementById('newAdminPasswordInput').value = '';
+            document.getElementById('confirmAdminPasswordInput').value = '';
+            alert("Administrative master system password key updated globally across all devices.");
+        } else { alert("Mismatched Confirmation Strings."); }
+    }
+
+    function verifyStudentLogin() {
+        const id = document.getElementById('studentIdInput').value.trim();
+        const pwd = document.getElementById('studentPwdInput').value;
+
+        pullFromCloudDatabase(() => {
+            const target = db.students.find(s => s.id === id && s.password === pwd);
+            if(target) {
+                document.getElementById('studentIdInput').value = '';
+                document.getElementById('studentPwdInput').value = '';
+                loggedInStudentObject = target;
+                loadStudentDashboardData(target);
+                switchScreen('studentDashboard');
+            } else { alert("Profile Match Failed. Check ID/Password."); }
+        });
+    }
+
+    function logout() { loggedInStudentObject = null; switchScreen('portalHome'); }
+
+    // DROPDOWNS & CONFIG MANAGERS
+    function renderConfigLists() {
+        const cList = document.getElementById('configCourseList'); cList.innerHTML = '';
+        db.courses.forEach(c => cList.innerHTML += `<li>${c}</li>`);
+        const dList = document.getElementById('configDurationList'); dList.innerHTML = '';
+        db.durations.forEach(d => dList.innerHTML += `<li>${d} Months</li>`);
+    }
+
+    function addNewCourse() {
+        const title = document.getElementById('newCourseInput').value.trim();
+        if(title && !db.courses.includes(title)) {
+            db.courses.push(title);
+            pushToCloudDatabase();
+            document.getElementById('newCourseInput').value = '';
+            renderConfigLists(); populateDropdowns();
+            alert("New course track added.");
+        }
+    }
+
+    function addNewDuration() {
+        const val = parseInt(document.getElementById('newDurationInput').value);
+        if(val && !db.durations.includes(val)) {
+            db.durations.push(val); db.durations.sort((a,b)=>a-b);
+            pushToCloudDatabase();
+            document.getElementById('newDurationInput').value = '';
+            renderConfigLists(); populateDropdowns();
+            alert("New course duration variant configured.");
+        }
+    }
+
+    function populateDropdowns() {
+        const courseSel = document.getElementById('admCourse'); courseSel.innerHTML = '';
+        db.courses.forEach(c => courseSel.innerHTML += `<option value="${c}">${c}</option>`);
+        const durSel = document.getElementById('admDuration'); durSel.innerHTML = '';
+        db.durations.forEach(d => durSel.innerHTML += `<option value="${d}">${d} Months</option>`);
+    }
+
+    // ADMISSION REGISTRATION PIPELINE
+    function handleAdmission(event) {
+        event.preventDefault();
+        const photoFile = document.getElementById('admPhoto').files[0];
+        if (photoFile) {
+            const reader = new FileReader();
+            reader.onload = function(e) { processAdmission(e.target.result); };
+            reader.readAsDataURL(photoFile);
+        } else { processAdmission(""); }
+    }
+
+    function processAdmission(photoBase64) {
+        const nextIdx = db.students.length > 0 ? parseInt(db.students[db.students.length - 1].id.split('-')[1]) + 1 : 1001;
+        const newId = `STU-${nextIdx}`;
+        const totalMonths = parseInt(document.getElementById('admDuration').value);
+        const monthlyAmount = document.getElementById('admMonthlyFee').value;
+
+        let monthlyLedgerSchedule = [];
+        for(let i = 1; i <= totalMonths; i++) {
+            monthlyLedgerSchedule.push({
+                slNo: i, monthName: `Month ${i}`, amount: monthlyAmount, isPaid: false, paymentDate: '-'
+            });
+        }
+
+        const newStudent = {
+            id: newId,
+            date: document.getElementById('admDate').value,
+            name: document.getElementById('admName').value.trim(),
+            father: document.getElementById('admFather').value.trim(),
+            course: document.getElementById('admCourse').value,
+            durationMonths: totalMonths,
+            regFee: document.getElementById('admRegFee').value,
+            password: document.getElementById('admPassword').value,
+            address: document.getElementById('admAddress').value.trim(),
+            photo: photoBase64,
+            ledger: monthlyLedgerSchedule
+        };
+
+        db.students.push(newStudent);
+        pushToCloudDatabase();
+        document.getElementById('admissionForm').reset();
+        populateDropdowns();
+        document.getElementById('admissionSuccessMsg').innerHTML = `
+            <div class="alert-info"><strong>Admission Profile Created!</strong> Student Login ID: <strong>${newId}</strong></div>
+        `;
+    }
+
+    // PROFILE MODIFICATION PANEL
+    function populateEditTable() {
+        const tbody = document.getElementById('editTableBody'); tbody.innerHTML = '';
+        db.students.forEach((s, index) => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${s.id}</td><td><strong>${s.name}</strong></td><td>${s.father}</td><td>${s.course}</td><td>${s.durationMonths} Months</td>
+                    <td><button onclick="openEditor(${index})" style="padding:4px 8px; font-size:12px; width:auto; background:var(--primary-light);">Modify</button></td>
+                </tr>`;
+        });
+    }
+
+    function openEditor(index) {
+        const s = db.students[index];
+        document.getElementById('editIndex').value = index;
+        document.getElementById('editingStudentId').textContent = `Update Profile: ${s.id}`;
+        document.getElementById('editName').value = s.name;
+        document.getElementById('editFather').value = s.father;
+        document.getElementById('editAddress').value = s.address;
+        document.getElementById('editFormContainer').style.display = 'block';
+    }
+
+    function saveStudentEdits() {
+        const idx = document.getElementById('editIndex').value;
+        db.students[idx].name = document.getElementById('editName').value.trim();
+        db.students[idx].father = document.getElementById('editFather').value.trim();
+        db.students[idx].address = document.getElementById('editAddress').value.trim();
+        
+        pushToCloudDatabase();
+        document.getElementById('editFormContainer').style.display = 'none';
+        populateEditTable();
+        alert("Modifications saved and synced successfully.");
+    }
+
+    // FEE ACQUISITION CONTROLLERS
+    function populateFeeTable() {
+        const tbody = document.getElementById('feeMainTableBody'); tbody.innerHTML = '';
+        db.students.forEach(s => {
+            const paidCount = s.ledger.filter(m => m.isPaid).length;
+            const pendingCount = s.durationMonths - paidCount;
+            tbody.innerHTML += `
+                <tr>
+                    <td>${s.id}</td><td><strong>${s.name}</strong></td><td>${s.durationMonths} Months</td>
+                    <td><span class="badge badge-success">${paidCount} Paid</span></td>
+                    <td><span class="badge badge-danger">${pendingCount} Pending</span></td>
+                    <td><button onclick="openFeeCollector('${s.id}')" style="padding:5px 10px; width:auto; font-size:12px; background:var(--primary-light);">Open Ledger Matrix</button></td>
+                </tr>`;
+        });
+    }
+
+    function openFeeCollector(studentId) {
+        activeSelectedStudentIdForFees = studentId;
+        const s = db.students.find(stud => stud.id === studentId);
+        document.getElementById('feeCollectorStudentInfo').textContent = `${s.name} (${s.id})`;
+        renderCollectorLedgerRows(s);
+        document.getElementById('feeCollectorBox').style.display = 'block';
+    }
+
+    function renderCollectorLedgerRows(student) {
+        const tbody = document.getElementById('collectorTableBody'); tbody.innerHTML = '';
+        student.ledger.forEach(item => {
+            const statusBadge = item.isPaid ? `<span class="badge badge-success">Paid</span>` : `<span class="badge badge-danger">Unpaid</span>`;
+            const dateField = item.isPaid ? `<strong>${item.paymentDate}</strong>` : `<input type="date" id="dateInput_${student.id}_${item.slNo}" style="padding:4px; font-size:12px;">`;
+            const actionButton = item.isPaid ? 
+                `<button onclick="toggleMonthPaymentStatus('${student.id}', ${item.slNo}, false)" style="background:var(--secondary); padding:4px 8px; font-size:12px; width:auto;">Undo</button>` : 
+                `<button onclick="processCollectClick('${student.id}', ${item.slNo})" style="background:var(--success); padding:4px 8px; font-size:12px; width:auto;">Collect</button>`;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${item.slNo}</td><td><strong>${item.monthName}</strong></td><td>$${item.amount}</td>
+                    <td>${statusBadge}</td><td>${dateField}</td><td>${actionButton}</td>
+                </tr>`;
+        });
+    }
+
+    function processCollectClick(studentId, slNo) {
+        const dateVal = document.getElementById(`dateInput_${studentId}_${slNo}`).value;
+        if(!dateVal) { alert("Please input a valid transaction payment date pointer."); return; }
+        toggleMonthPaymentStatus(studentId, slNo, true, dateVal);
+    }
+
+    function toggleMonthPaymentStatus(studentId, slNo, payStatus, dateString = '-') {
+        const s = db.students.find(stud => stud.id === studentId);
+        const monthItem = s.ledger.find(m => m.slNo === slNo);
+        if(monthItem) {
+            monthItem.isPaid = payStatus;
+            monthItem.paymentDate = payStatus ? dateString : '-';
+            pushToCloudDatabase();
+            renderCollectorLedgerRows(s);
+            populateFeeTable();
+        }
+    }
+
+    // COLLECTION REPORT TRACKER
+    function renderGlobalCollectionReport() {
+        const tbody = document.getElementById('reportCollectionTableBody'); tbody.innerHTML = '';
+        let grossCollected = 0;
+        let runningSlNo = 1;
+
+        db.students.forEach(s => {
+            s.ledger.forEach(m => {
+                if(m.isPaid) {
+                    grossCollected += parseFloat(m.amount);
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${runningSlNo}</td>
+                            <td>${s.id}</td>
+                            <td><strong>${s.name}</strong></td>
+                            <td>${s.course}</td>
+                            <td><span class="badge badge-info">${m.monthName}</span></td>
+                            <td><strong>$${m.amount}</strong></td>
+                            <td>${m.paymentDate}</td>
+                        </tr>`;
+                    runningSlNo++;
+                }
+            });
+        });
+        document.getElementById('lblTotalCollectedGross').textContent = grossCollected;
+    }
+
+    // STUDENT ACCOUNT STATEMENT PANEL
+    function loadStudentDashboardData(student) {
+        document.getElementById('spanStudentName').textContent = student.name;
+        document.getElementById('cardId').textContent = student.id;
+        document.getElementById('cardName').textContent = student.name;
+        document.getElementById('cardFather').textContent = student.father;
+        document.getElementById('cardCourse').textContent = student.course;
+        document.getElementById('cardDuration').textContent = student.durationMonths;
+
+        const photoDiv = document.getElementById('idCardPhoto');
+        photoDiv.innerHTML = student.photo ? `<img src="${student.photo}">` : `<span style="font-size:11px; color:var(--text-muted);">No Photo</span>`;
+
+        document.getElementById('lblStudRegFee').textContent = student.regFee;
+        const pendingCount = student.ledger.filter(m => !m.isPaid).length;
+        document.getElementById('lblStudPendingMonths').textContent = pendingCount;
+
+        const tbody = document.getElementById('studentFeeTableBody'); tbody.innerHTML = '';
+        student.ledger.forEach(m => {
+            const statusBadge = m.isPaid ? `<span class="badge badge-success">Paid</span>` : `<span class="badge badge-danger">Unpaid</span>`;
+            
+            const printBtn = m.isPaid ? 
+                `<button onclick="triggerPrintReceipt('${student.id}', ${m.slNo})" style="padding:4px 8px; font-size:12px; width:auto; background:var(--primary-light);">Print Receipt</button>` : 
+                `<span style="color:var(--text-muted); font-size:12px;">-</span>`;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${m.slNo}</td>
+                    <td><strong>${m.monthName}</strong></td>
+                    <td>$${m.amount}</td>
+                    <td>${statusBadge}</td>
+                    <td>${m.paymentDate}</td>
+                    <td>${printBtn}</td>
+                </tr>`;
+        });
+    }
+
+    function triggerPrintReceipt(studentId, slNo) {
+        const s = db.students.find(stud => stud.id === studentId);
+        const m = s.ledger.find(month => month.slNo === slNo);
+        
+        const printArea = document.getElementById('printArea');
+        printArea.innerHTML = `
+            <div class="receipt-container">
+                <div style="text-align:center; margin-bottom:15px; border-bottom:2px solid var(--primary); padding-bottom:10px;">
+                    <h2 style="margin:0; color:var(--primary);">IICA COMPUTER INSTITUTE</h2>
+                    <p style="font-size:12px; color:var(--text-muted);">Official Fee Payment Receipt Invoice</p>
+                </div>
+                <div style="font-size:14px; line-height:2; margin-bottom:20px;">
+                    <div><strong>Receipt Date:</strong> ${m.paymentDate}</div>
+                    <div><strong>Student ID Token:</strong> ${s.id}</div>
+                    <div><strong>Student Name:</strong> ${s.name}</div>
+                    <div><strong>Father's Name:</strong> ${s.father}</div>
+                    <div><strong>Enrolled Course Track:</strong> ${s.course}</div>
+                    <hr style="border:0; border-top:1px dashed var(--border); margin:10px 0;">
+                    <div><strong>Billing Milestone:</strong> ${m.monthName} Installment</div>
+                    <div style="font-size:18px; color:var(--success);"><strong>Amount Paid Realized: $${m.amount}</strong></div>
+                </div>
+                <div style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:20px; border-top:1px solid var(--border); padding-top:10px;">
+                    This is a system generated institutional invoice confirmation token copy.
+                </div>
+            </div>
+        `;
+        window.print();
+    }
+</script>
+</body>
+</html>
